@@ -68,11 +68,23 @@ int trapeze_parse_url(const char *url,
     size_t hlen = portcolon ? (size_t)(portcolon - p)
                             : (size_t)(hp_end - p);
     if (hlen == 0 || hlen >= host_sz) return -1;
+    /* TRAPEZE-1: host and port reach a system() command line in
+     * fetch_url, so accept only [A-Za-z0-9.-] for the host. */
+    for (size_t i = 0; i < hlen; i++) {
+        unsigned char c = (unsigned char)p[i];
+        if (!(isalnum(c) || c == '.' || c == '-')) return -1;
+    }
     memcpy(host, p, hlen);
     host[hlen] = '\0';
 
     if (portcolon) {
-        *port = atoi(portcolon + 1);
+        /* digits only, 1..5 of them */
+        const char *pp = portcolon + 1;
+        size_t pn = (size_t)(hp_end - pp);
+        if (pn == 0 || pn > 5) return -1;
+        for (size_t i = 0; i < pn; i++)
+            if (pp[i] < '0' || pp[i] > '9') return -1;
+        *port = atoi(pp);
         if (*port <= 0 || *port > 65535) return -1;
     } else {
         *port = (strcmp(scheme, "https") == 0) ? 443 : 80;
