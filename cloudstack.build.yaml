@@ -1,0 +1,9 @@
+# Jenkins pr-check build definition (see cloud-stack docs/JENKINS_INTEGRATION.md).
+# Checks the host-portable C code only: URL parsing, memmem/timegm shims,
+# IFF clipboard parsing and host/port validation. The AmigaOS 4 docker cross
+# build (scripts/build.sh: needs docker + MuPDF download) is NOT run here.
+# TODO(CS-770): switch to `stack: amigaos4-cross` once that stack exists.
+stack: generic
+commands:
+  build: cc -std=c99 -Wall -Wextra -Werror=implicit-function-declaration -Isrc -c src/net.c -o /tmp/trapeze-net-strict.o
+  test: bash tests/run.sh && cc -std=c99 -Wall -Isrc tests/test_net_host_validation.c src/net.c -o /tmp/trapeze-net-hostval && /tmp/trapeze-net-hostval
