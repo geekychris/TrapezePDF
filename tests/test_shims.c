@@ -8,6 +8,9 @@
  *
  * Copyright (C) 2026  Chris Collins.  AGPL-3.0.
  */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
